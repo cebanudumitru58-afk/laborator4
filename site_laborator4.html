@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lucrarea de laborator Nr. 4 — CGI — Electricitate</title>
+  <link rel="stylesheet" href="style_laborator3.css">
+  <style>
+    /* Erori de validare JS */
+    .field-error {
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-top: 3px;
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    .calc-form input.invalid {
+      border-color: rgba(255,107,107,0.75) !important;
+      box-shadow: 0 0 8px rgba(255,107,107,0.25);
+    }
+    .calc-form input.valid {
+      border-color: rgba(127,219,255,0.65) !important;
+      box-shadow: 0 0 8px rgba(127,219,255,0.20);
+    }
+
+    /* Indicator validare */
+    .validation-badge {
+      grid-column: 1 / -1;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+    .validation-badge.ok {
+      display: block;
+      background: rgba(127,219,255,0.10);
+      border: 1px solid rgba(127,219,255,0.40);
+      color: #7fdbff;
+    }
+    .validation-badge.fail {
+      display: block;
+      background: rgba(255,107,107,0.10);
+      border: 1px solid rgba(255,107,107,0.40);
+      color: #ff6b6b;
+    }
+
+    /* Tip badge */
+    .tip {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 209, 102, 0.10);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: #ffe7b0;
+    }
+
+    /* Preview calcul live */
+    .live-preview {
+      grid-column: 1 / -1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(17,26,46,0.75);
+      border: 1px solid #2e3a5c;
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      color: #b9c7ff;
+      min-height: 42px;
+    }
+
+    /* Badge "trimis la server" */
+    .server-badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(127,219,255,0.12);
+      border: 1px solid rgba(127,219,255,0.35);
+      color: #7fdbff;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo">⚡</div>
+      <div class="title">
+        <h1>Electricitate</h1>
+        <p>Lucrarea de laborator Nr. 4 — Tema: CGI</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <div class="sidebar">
+      <h2>Cuprins</h2>
+      <ul class="toc">
+        <li><a href="#definitie">1. Definiție</a></li>
+        <li><a href="#notiuni">2. Noțiuni de bază</a></li>
+        <li><a href="#formule">3. Formule uzuale</a></li>
+        <li><a href="#istorie">4. Istorie (pe scurt)</a></li>
+        <li><a href="#tipuri">5. Tipuri</a></li>
+        <li><a href="#aplicatii">6. Aplicații</a></li>
+        <li><a href="#siguranta">7. Siguranță</a></li>
+        <li><a href="#calculator">8. Calculator CGI</a></li>
+      </ul>
+      <div class="badge" style="margin-top:14px;">
+        <b>⚙️ Lab. 4 — CGI</b><br>
+        <span style="font-size:13px;color:#b9c7ff;">Formular → Server Python → Fișier log</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="card" id="definitie">
+        <h2>1. Definiție</h2>
+        <p>
+          Electricitatea reprezintă ansamblul fenomenelor fizice asociate cu prezența și mișcarea
+          sarcinilor electrice. În practică, ea se manifestă ca <b>electricitate statică</b>
+          (sarcini acumulate) și <b>curent electric</b> (sarcini în mișcare).
+        </p>
+        <p class="hint">
+          Exemplu: un balon frecat de păr se poate încărca electric și atrage obiecte ușoare.
+        </p>
+      </div>
+
+      <div class="card" id="notiuni">
+        <h2>2. Noțiuni de bază</h2>
+        <div class="grid">
+          <div class="box">
+            <h3>Sarcină electrică (Q)</h3>
+            <p>Proprietate a particulelor (electron/proton) ce produce interacțiuni electrice.</p>
+          </div>
+          <div class="box">
+            <h3>Tensiune (U)</h3>
+            <p>Diferență de potențial ce "împinge" sarcinile să se miște într-un circuit.</p>
+          </div>
+          <div class="box">
+            <h3>Curent (I)</h3>
+            <p>Fluxul sarcinilor electrice printr-un conductor (de ex. fir metalic).</p>
+          </div>
+          <div class="box">
+            <h3>Rezistență (R)</h3>
+            <p>Opoziția materialului la trecerea curentului; depinde de material și geometrie.</p>
+          </div>
+        </div>
+        <div class="note">
+          <b>Observație:</b> Pentru a exista curent electric, circuitul trebuie să fie închis.
+        </div>
+      </div>
+
+      <div class="card" id="formule">
+        <h2>3. Formule uzuale</h2>
+        <ul class="list">
+          <li><b>Legea lui Ohm:</b> <span class="mono">U = R · I</span></li>
+          <li><b>Puterea electrică:</b> <span class="mono">P = U · I</span></li>
+          <li><b>Energia electrică:</b> <span class="mono">E = P · t</span></li>
+        </ul>
+        <div class="tip">
+          <b>Sfat:</b> Dacă mărești tensiunea (U) la același R, curentul (I) crește.
+        </div>
+      </div>
+
+      <div class="card" id="istorie">
+        <h2>4. Istorie (pe scurt)</h2>
+        <p>
+          Observații asupra electricității au existat din Antichitate (electrizarea prin frecare).
+          Ulterior, experimentele cu descărcări electrice au dus la înțelegerea fenomenelor.
+          Secolul XIX a adus dezvoltarea electromagnetismului, generatoarelor și motoarelor electrice,
+          iar secolul XX a însemnat electrificarea pe scară largă și apariția electronicii moderne.
+        </p>
+        <div class="two-col">
+          <div class="mini">
+            <h3>DC (curent continuu)</h3>
+            <p>Circulă într-o singură direcție (ex.: baterii, acumulatori).</p>
+          </div>
+          <div class="mini">
+            <h3>AC (curent alternativ)</h3>
+            <p>Își schimbă direcția periodic (ex.: rețeaua electrică de acasă).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="tipuri">
+        <h2>5. Tipuri</h2>
+        <p>
+          <b>Electricitatea statică</b> apare când sarcinile se acumulează pe suprafața unui corp.
+          <b>Curentul electric</b> reprezintă mișcarea ordonată a sarcinilor într-un conductor.
+        </p>
+        <div class="table-like">
+          <div class="row head">
+            <div class="cell"><b>Categoria</b></div>
+            <div class="cell"><b>Exemple</b></div>
+            <div class="cell"><b>Caracteristică</b></div>
+          </div>
+          <div class="row">
+            <div class="cell">Conductori</div>
+            <div class="cell">Cupru, aluminiu</div>
+            <div class="cell">Permit trecerea ușoară a curentului</div>
+          </div>
+          <div class="row">
+            <div class="cell">Izolatori</div>
+            <div class="cell">Plastic, cauciuc</div>
+            <div class="cell">Îngreunează trecerea curentului</div>
+          </div>
+          <div class="row">
+            <div class="cell">Semiconductori</div>
+            <div class="cell">Siliciu</div>
+            <div class="cell">Baza electronicii moderne</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="aplicatii">
+        <h2>6. Aplicații</h2>
+        <p>
+          Electricitatea este folosită zilnic în iluminat, electrocasnice, industrie, transport electric,
+          medicină și tehnologiile informației (calculatoare, rețele, telecomunicații).
+        </p>
+        <div class="pill-row">
+          <div class="pill">💡 Iluminat</div>
+          <div class="pill">🏭 Industrie</div>
+          <div class="pill">🚆 Transport</div>
+          <div class="pill">🧪 Medicină</div>
+          <div class="pill">💻 IT</div>
+        </div>
+      </div>
+
+      <div class="card" id="siguranta">
+        <h2>7. Siguranță</h2>
+        <ol class="list">
+          <li>Nu atinge prize sau cabluri cu mâinile ude.</li>
+          <li>Nu folosi cabluri deteriorate.</li>
+          <li>Deconectează aparatele înainte de reparare.</li>
+          <li>Folosește protecții (siguranțe) și împământare.</li>
+        </ol>
+        <div class="warning">
+          <b>Atenție:</b> Curentul electric poate fi periculos. Respectă regulile de siguranță.
+        </div>
+        <p class="backtop"><a href="#top">⬆ Înapoi sus</a></p>
+      </div>
+
+      <!-- ===== CALCULATOR CGI (Laborator 4) ===== -->
+      <div class="card" id="calculator">
+        <h2>8. Calculator electric <span class="server-badge">🖥️ CGI Server</span></h2>
+        <p class="hint">
+          Datele sunt validate în browser (JavaScript), apoi trimise la server (Python CGI)
+          unde sunt prelucrate și salvate într-un fișier log.
+        </p>
+
+        <!--
+          ACTION: calea către scriptul CGI
+          METHOD: POST — datele se trimit în corpul cererii, nu în URL
+        -->
+        <form
+          id="calcForm"
+          action="cgi-bin/calculator.py"
+          method="POST"
+          novalidate
+          onsubmit="return valideazaFormular(event)"
+        >
+
+          <div class="calc-form">
+
+            <!-- Tensiune -->
+            <label for="u">Tensiune U (V):</label>
+            <div>
+              <input
+                type="number"
+                id="u"
+                name="u"
+                placeholder="Ex: 220"
+                min="0"
+                step="any"
+                oninput="valideazaCamp('u'); previewLive()"
+              >
+              <div class="field-error" id="err-u">⚠️ Introduceți o tensiune validă (≥ 0).</div>
+            </div>
+
+            <!-- Rezistenta -->
+            <label for="r">Rezistență R (Ω):</label>
+            <div>
+              <input
+                type="number"
+                id="r"
+                name="r"
+                placeholder="Ex: 100"
+                min="0.0001"
+                step="any"
+                oninput="valideazaCamp('r'); previewLive()"
+              >
+              <div class="field-error" id="err-r">⚠️ Introduceți o rezistență validă (> 0).</div>
+            </div>
+
+            <!-- Preview live -->
+            <div class="live-preview" id="livePreview">
+              Completează câmpurile pentru a vedea o previzualizare...
+            </div>
+
+            <!-- Stare validare globala -->
+            <div class="validation-badge" id="validBadge"></div>
+
+            <!-- Butoane -->
+            <button type="submit" id="btnCalculeaza">
+              ⚡ Calculează &amp; Trimite la Server
+            </button>
+            <button type="button" onclick="reseteazaFormular()" class="secondary-btn">
+              🔄 Resetează
+            </button>
+
+          </div>
+        </form>
+
+        <div class="tip" style="margin-top:14px;">
+          <b>📁 Log server:</b> Fiecare calcul este salvat în <code>calcule_salvate.txt</code>
+          pe server cu timestamp, U, R, I și P.
+        </div>
+      </div>
+      <!-- ===== SFARSIT CALCULATOR ===== -->
+
+    </div>
+  </div>
+
+  <!-- ===== SCRIPT JAVASCRIPT VALIDARE (Sarcina suplimentara) ===== -->
+  <script>
+  /**
+   * Validare camp individual (U sau R).
+   * Returneaza true daca campul e valid, false altfel.
+   */
+  function valideazaCamp(id) {
+    const input = document.getElementById(id);
+    const errEl = document.getElementById('err-' + id);
+    const val = parseFloat(input.value);
+
+    let valid = false;
+
+    if (input.value.trim() === '') {
+      // Gol — nu afisa eroare, dar nu e valid
+      input.classList.remove('valid', 'invalid');
+      errEl.classList.remove('visible');
+      return false;
+    }
+
+    if (id === 'u') {
+      // Tensiunea trebuie sa fie numar >= 0
+      valid = !isNaN(val) && val >= 0;
+      errEl.textContent = '⚠️ Tensiunea trebuie să fie un număr ≥ 0.';
+    } else if (id === 'r') {
+      // Rezistenta trebuie sa fie > 0
+      valid = !isNaN(val) && val > 0;
+      errEl.textContent = '⚠️ Rezistența trebuie să fie un număr > 0 (circuit deschis = R > 0).';
+    }
+
+    if (valid) {
+      input.classList.add('valid');
+      input.classList.remove('invalid');
+      errEl.classList.remove('visible');
+    } else {
+      input.classList.add('invalid');
+      input.classList.remove('valid');
+      errEl.classList.add('visible');
+    }
+
+    return valid;
+  }
+
+  /**
+   * Preview live al calculului (fara a trimite la server).
+   */
+  function previewLive() {
+    const u = parseFloat(document.getElementById('u').value);
+    const r = parseFloat(document.getElementById('r').value);
+    const preview = document.getElementById('livePreview');
+
+    if (!isNaN(u) && !isNaN(r) && r > 0 && u >= 0) {
+      const i = u / r;
+      const p = u * i;
+      preview.innerHTML =
+        `🔍 <b>Preview:</b> I = ${u} / ${r} = <b>${i.toFixed(4)} A</b> &nbsp;|&nbsp; P = <b>${p.toFixed(4)} W</b>`;
+      preview.style.borderColor = 'rgba(127,219,255,0.45)';
+    } else if (document.getElementById('u').value || document.getElementById('r').value) {
+      preview.textContent = 'Completează ambele câmpuri corect pentru previzualizare...';
+      preview.style.borderColor = '#2e3a5c';
+    } else {
+      preview.textContent = 'Completează câmpurile pentru a vedea o previzualizare...';
+      preview.style.borderColor = '#2e3a5c';
+    }
+  }
+
+  /**
+   * Validare completa la submit.
+   * Returneaza false pentru a bloca trimiterea daca exista erori.
+   */
+  function valideazaFormular(event) {
+    const okU = valideazaCamp('u');
+    const okR = valideazaCamp('r');
+    const badge = document.getElementById('validBadge');
+
+    // Verifica si daca campurile sunt goale
+    const uGol = document.getElementById('u').value.trim() === '';
+    const rGol = document.getElementById('r').value.trim() === '';
+
+    if (uGol || rGol) {
+      // Marcheaza campurile goale ca invalide
+      if (uGol) {
+        document.getElementById('u').classList.add('invalid');
+        document.getElementById('err-u').textContent = '⚠️ Câmpul Tensiune este obligatoriu.';
+        document.getElementById('err-u').classList.add('visible');
+      }
+      if (rGol) {
+        document.getElementById('r').classList.add('invalid');
+        document.getElementById('err-r').textContent = '⚠️ Câmpul Rezistență este obligatoriu.';
+        document.getElementById('err-r').classList.add('visible');
+      }
+    }
+
+    if (!okU || !okR || uGol || rGol) {
+      badge.textContent = '❌ Formularul conține erori. Corectează câmpurile marcate cu roșu.';
+      badge.className = 'validation-badge fail';
+      event.preventDefault(); // Blocheaza trimiterea
+      return false;
+    }
+
+    // Toate OK — permite trimiterea
+    badge.textContent = '✅ Date valide! Se trimite la server...';
+    badge.className = 'validation-badge ok';
+    return true; // Formularul se trimite la cgi-bin/calculator.py
+  }
+
+  /**
+   * Resetare formular si stare vizuala.
+   */
+  function reseteazaFormular() {
+    document.getElementById('u').value = '';
+    document.getElementById('r').value = '';
+    ['u', 'r'].forEach(id => {
+      document.getElementById(id).classList.remove('valid', 'invalid');
+      document.getElementById('err-' + id).classList.remove('visible');
+    });
+    document.getElementById('livePreview').textContent = 'Completează câmpurile pentru a vedea o previzualizare...';
+    document.getElementById('livePreview').style.borderColor = '#2e3a5c';
+    const badge = document.getElementById('validBadge');
+    badge.textContent = '';
+    badge.className = 'validation-badge';
+  }
+  </script>
+
+</body>
+</html>
